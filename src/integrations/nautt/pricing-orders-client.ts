@@ -347,7 +347,7 @@ function parseRefusalCode(payload: unknown): NauttOrderRefusalCode | undefined {
     : undefined;
 }
 
-function parseQuoteSuccess(payload: unknown, requestedExchangeCurrencyUuid: string): Omit<NauttQuote, "expiresAt"> {
+function parseQuoteSuccess(payload: unknown): Omit<NauttQuote, "expiresAt"> {
   if (!isPlainObject(payload) || !isPlainObject(payload.data)) throw new NauttPricingAdapterError();
   const data = payload.data;
   const amount = data.amount === undefined ? undefined : moneyLexeme(data.amount);
@@ -360,7 +360,6 @@ function parseQuoteSuccess(payload: unknown, requestedExchangeCurrencyUuid: stri
     (payload.success !== undefined && payload.success !== true) ||
     !isUuid(data.quote_uuid) ||
     !isUuid(data.exchange_currency_uuid) ||
-    data.exchange_currency_uuid !== requestedExchangeCurrencyUuid ||
     (data.amount !== undefined && amount === undefined) ||
     amountUsd === undefined ||
     extraCost === undefined ||
@@ -453,7 +452,7 @@ export function createPricingOrdersAdapter(dependencies: AdapterDependencies = {
       }
 
       try {
-        const quote = parseQuoteSuccess(parseProviderJson(await response.text()), input.exchangeCurrencyUuid);
+        const quote = parseQuoteSuccess(parseProviderJson(await response.text()));
         const acceptedAt = now();
         return { ...quote, expiresAt: new Date(acceptedAt.getTime() + QUOTE_TTL_MS) };
       } catch (error) {

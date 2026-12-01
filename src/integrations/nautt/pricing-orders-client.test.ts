@@ -141,7 +141,7 @@ describe("Nautt pricing adapter", () => {
     ["malformed quote uuid", { quote_uuid: "not-a-uuid" }],
     ["string money cannot impersonate a numeric token", { amount_usd: "97.5" }],
     ["missing documented money", { extra_cost: undefined }],
-    ["mismatched exchange-currency echo", { exchange_currency_uuid: currencyUuid }],
+    ["malformed exchange-currency uuid", { exchange_currency_uuid: "not-a-uuid" }],
     ["non-integer delay", { deposit_delay_minutes: 30.5 }],
     ["negative delay", { deposit_delay_minutes: -1 }],
     ["string delay", { deposit_delay_minutes: "30" }],
@@ -157,6 +157,18 @@ describe("Nautt pricing adapter", () => {
     expect(String(error)).not.toContain(apiKey);
     expect(String(error)).not.toContain("quote_uuid");
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("accepts a routed exchange currency and preserves the returned UUID", async () => {
+    const fetch = vi.fn(async () => quoteSuccess({ exchange_currency_uuid: currencyUuid }));
+    const adapter = createPricingOrdersAdapter({ fetch });
+
+    const result = await adapter.createQuote({
+      apiKey, currencyUuid, exchangeCurrencyUuid, amount: { kind: "fiat", value: "50.00" },
+    });
+
+    expect(result.exchangeCurrencyUuid).toBe(currencyUuid);
+    expect(result.quoteUuid).toBe(quoteUuid);
   });
 
   it("preserves bounded response precision and exponents without converting money through Number", async () => {
