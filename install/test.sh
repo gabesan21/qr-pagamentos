@@ -364,6 +364,14 @@ APP_PORT=33013
 NAUTT_ENCRYPTION_KEY=$update_key
 TOTP_ENCRYPTION_KEY=$update_key
 NAUTT_WEBHOOK_CALLBACK_URL=https://payments.example.com/api/nautt/webhooks
+SMTP_HOST=smtp.example.com
+SMTP_PORT=587
+SMTP_USER=reserved-update-smtp-user
+SMTP_PASSWORD=reserved-update-smtp-password
+SMTP_FROM=payments@example.com
+SMTP_TLS_MODE=starttls
+PUBLIC_ORIGIN=https://payments.example.com
+ALLOW_LOOPBACK_OPERATOR_ORIGINS=1
 EOF
   chmod 0600 "$root/install/.env"
   cp "$root/install/.env" "$root/install/update.env"
@@ -445,6 +453,10 @@ migrate_line=$(grep -n 'run --name .* --no-deps migrate' "$update_log" | cut -d:
 app_line=$(grep -n 'up -d --no-deps --force-recreate app' "$update_log" | cut -d: -f1)
 [[ -n $migrate_line && -n $app_line && $migrate_line -lt $app_line ]] || fail 'migration did not finish before app promotion'
 expect_absent "$update_out" "$update_key"
+expect_absent "$update_out" 'reserved-update-smtp-user'
+expect_absent "$update_out" 'reserved-update-smtp-password'
+expect_absent "$update_log" 'reserved-update-smtp-user'
+expect_absent "$update_log" 'reserved-update-smtp-password'
 evidence_file=$(find "$update_root/.update-evidence" -maxdepth 1 -name 'update-*.txt' -type f)
 [[ -n $evidence_file && $(stat -c '%a' "$evidence_file") == 400 ]] || fail 'protected update evidence was not created'
 for field in target_revision head_revision upstream_revision previous_app_container previous_app_image volume_identities; do expect_contains "$evidence_file" "$field="; done
