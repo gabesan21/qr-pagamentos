@@ -70,9 +70,7 @@ export function isObservedPaymentEnabled(
 ): boolean {
   if (settings.currencies.length === 0 || settings.paymentMethods.length === 0) return false;
   const currency = observed.currencySymbol.toUpperCase();
-  const method = observed.paymentMethod.toUpperCase();
   return (
-    settings.currencies.some((value) => value.toUpperCase() === currency) &&
-    settings.paymentMethods.some((value) => value.toUpperCase() === method)
+    settings.currencies.some((value) => value.toUpperCase() === currency)
   );
 }

@@ -37,8 +37,9 @@ describe("isObservedPaymentEnabled", () => {
     expect(isObservedPaymentEnabled(enabled, { paymentMethod: "PIX", currencySymbol: "BRL" })).toBe(true);
   });
 
-  it("refuses an observed pair outside the enabled sets", () => {
-    expect(isObservedPaymentEnabled(enabled, { paymentMethod: "bank_transfer", currencySymbol: "BRL" })).toBe(false);
+  it("does not gate enabled currency on the provider method name", () => {
+    expect(isObservedPaymentEnabled(enabled, { paymentMethod: "bank_transfer", currencySymbol: "BRL" })).toBe(true);
+    expect(isObservedPaymentEnabled(enabled, { paymentMethod: "qr_code", currencySymbol: "BRL" })).toBe(true);
     expect(isObservedPaymentEnabled(enabled, { paymentMethod: "PIX", currencySymbol: "USD" })).toBe(false);
   });
 
